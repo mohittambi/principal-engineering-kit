@@ -1,0 +1,62 @@
+name: PR hygiene
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-hygiene-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  conventional-title:
+    name: Conventional Commit title
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Validate pull request title
+        # Pass the untrusted title through an environment variable. Interpolating
+        # it directly into the script would allow shell commands in a PR title.
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          # Use character-based matching for length when the locale supports it.
+          export LC_ALL=C.UTF-8
+
+          title_pattern='^(feat|fix|docs|refactor|perf|test|ci|build|chore|style|revert)(\([a-z0-9][a-z0-9._/-]*\))?!?: [^[:space:]].*$'
+          max_length=72
+
+          if [[ "$PR_TITLE" =~ [[:cntrl:]] ]]; then
+            echo "::error::The pull request title must be a single line without control characters."
+            exit 1
+          fi
+
+          if [[ ! "$PR_TITLE" =~ $title_pattern ]]; then
+            {
+              echo "::error::The pull request title must follow Conventional Commits."
+              echo "Expected: <type>(optional-scope): <summary>"
+              echo "Allowed types: feat, fix, docs, refactor, perf, test, ci, build, chore, style, revert"
+              echo "Scope: lowercase letters, digits, dots, underscores, slashes, or hyphens."
+              echo "Examples: feat(api): add pagination | fix(cache)!: change cache key format"
+            } >&2
+            exit 1
+          fi
+
+          if [[ "$PR_TITLE" == *[[:space:]] || "$PR_TITLE" == *. ]]; then
+            echo "::error::Remove trailing whitespace or a trailing period from the pull request title."
+            exit 1
+          fi
+
+          title_length=${#PR_TITLE}
+          if (( title_length > max_length )); then
+            echo "::error::The pull request title is $title_length characters; the limit is $max_length."
+            exit 1
+          fi
+
+          echo "Pull request title follows Conventional Commits."
