@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for contributing. This guide applies to this kit and can serve as the starting point for repositories that adopt it. For a substantial change, open an issue first so maintainers and contributors can agree on the problem before implementation.
+Thank you for contributing. Start with [`AGENTS.md`](AGENTS.md) when working with an AI coding assistant. This guide applies to this kit and can serve as the starting point for repositories that adopt it. For a substantial change, open an issue first so maintainers and contributors can agree on the problem before implementation.
 
 ## Branches
 
@@ -87,4 +87,4 @@ For this kit, the public contract consists of installed file paths, installer op
 
 ## Changes to this kit
 
-Keep shared guidance language-agnostic. When adding a rule, put it where the reader will encounter the decision, update the README map if files change, and check that cross-references between rules, skills, agents, and templates remain valid. Test installer changes with both a new directory and an existing directory containing customized files.
+Keep shared guidance independent of programming languages and AI coding tools. Maintain one shared copy of instructions in `AGENTS.md`, `rules/`, `skills/`, and `agents/`. Write new rules as plain Markdown with a title and an `Applies to:` line. When adding a rule, put it where the reader will encounter the decision, update `AGENTS.md` and the README map if files change, and check that cross-references between rules, skills, agents, and templates remain valid. Test installer changes with both a new directory and an existing directory containing customized files.
