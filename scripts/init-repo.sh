@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 #
 # Install the Principal Engineering Kit into a repository.
-# Copies .cursor/, .github/, and docs/. Existing files are preserved unless
-# --force is passed. Project-specific root files are never copied.
+# Copies AGENTS.md, rules/, skills/, agents/, .github/, and docs/.
+# Existing files are preserved unless --force is passed.
 
 set -euo pipefail
 
@@ -10,7 +10,8 @@ usage() {
   cat <<'EOF'
 Usage: init-repo.sh [options] <target-directory>
 
-Copy .cursor/, .github/, and docs/ templates into the target directory.
+Copy AGENTS.md and the rules/, skills/, agents/, .github/, and docs/ files
+into the target directory.
 Create the target directory if it does not exist.
 
 Options:
@@ -67,7 +68,7 @@ fi
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 kit_dir="$(cd "$script_dir/.." && pwd -P)"
 
-distributions=(.cursor .github docs)
+distributions=(rules skills agents .github docs)
 
 # Resolve existing and new targets to absolute paths without creating anything
 # when the user requests a dry run.
@@ -110,6 +111,11 @@ target_dir="$(resolve_target "$target_arg")"
 [[ "$target_dir" != "$kit_dir" ]] || fail "Target is the kit itself. Choose a different repository."
 
 relative_files=()
+
+entry_file="$kit_dir/AGENTS.md"
+[[ -f "$entry_file" && ! -L "$entry_file" ]] || fail "Kit entry point is missing or is not a regular file: $entry_file"
+relative_files+=(AGENTS.md)
+
 for distribution in "${distributions[@]}"; do
   [[ -d "$kit_dir/$distribution" ]] || fail "Kit directory is missing: $kit_dir/$distribution"
 
@@ -209,5 +215,5 @@ printf '\nSummary: %d created, %d overwritten, %d skipped, %d unchanged.\n' \
   "$created_count" "$overwritten_count" "$skipped_count" "$unchanged_count"
 
 if [[ "$dry_run" == false ]]; then
-  printf 'Next: review git status. For a new project, follow .cursor/skills/repo-bootstrap/SKILL.md.\n'
+  printf 'Next: review git status. For a new project, follow skills/repo-bootstrap/SKILL.md.\n'
 fi
